@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: workflow-enrollment-troubleshooting
+expected_outcome: |
+  An ordered troubleshooting checklist, most common causes first: criteria must become true after activation unless existing contacts were enrolled; re-enrollment off; already enrolled/completed; suppression lists or goal met; property set via import or API may not trigger; wrong workflow type/object; permissions. Points to the enrollment history / 'Test criteria' view and asks for the exact criteria if needed.

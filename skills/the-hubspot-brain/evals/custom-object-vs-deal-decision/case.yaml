@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: custom-object-vs-deal-decision
+expected_outcome: |
+  Answers in German. Gives a decision with reasoning: custom objects need Enterprise (tier gate) and are for entities that are not sales opportunities; proposes deals with a second pipeline for maintenance contracts or, better, evaluates the Subscriptions/Revenue Hub objects and the limits; explains reporting consequences (deal-based revenue reporting, renewal pipeline, association labels), and names what the user must check (tier, renewal volume) plus a recommendation.

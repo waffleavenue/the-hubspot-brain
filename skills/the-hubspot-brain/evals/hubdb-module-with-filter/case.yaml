@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: hubdb-module-with-filter
+expected_outcome: |
+  Complete, runnable HubL module: fields.json with a hubdbtable field (and optional text/number fields), module.html that loads rows via hubdb_table_rows, builds the industry list, renders a select that filters via query string (request.query_dict) or client-side JS, handles empty results, escapes output, uses the image column correctly, and notes the Content Hub tier requirement and the HubDB function limit.

@@ -1,0 +1,14 @@
+{
+  "name": "040data",
+  "owner": { "name": "040data", "url": "https://040data.com/?utm_source=github&utm_medium=marketplace&utm_campaign=hubspot-brain" },
+  "metadata": { "description": "Free Claude skills by 040data." },
+  "plugins": [
+    {
+      "name": "the-hubspot-brain",
+      "source": "./",
+      "description": "HubSpot senior consultant, technical consultant and HubL developer in one Claude skill.",
+      "category": "productivity",
+      "tags": ["hubspot", "crm", "hubl"]
+    }
+  ]
+}

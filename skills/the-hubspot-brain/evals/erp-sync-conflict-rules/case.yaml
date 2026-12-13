@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: erp-sync-conflict-rules
+expected_outcome: |
+  An integration design: system of record per object (ERP for customer master/invoices, HubSpot for pipeline/quotes until won), ID mapping table with external ID properties on both sides, direction per field, conflict rules (last-write-wins with timestamps vs. ownership), batching/rate-limit handling with the HubSpot batch endpoints and 429 backoff, idempotency, error queue, reconciliation job, and a note on HubSpot limits and auth (Private App/Service Key scopes).

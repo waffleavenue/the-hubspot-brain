@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: lifecycle-lead-status-design
+expected_outcome: |
+  A consultant-grade design: clarifies or states assumptions (tier, teams), explains the default lifecycle stages and HubSpot's forward-only / deal-created / closed-won automation settings, proposes concrete entry rules per stage, uses lead status as the SQL working sub-stage with named values, covers the partner channel, names the settings to change (lifecycle stage sync settings, deal-created toggle) and the workflows to build, and lists risks and a test plan.

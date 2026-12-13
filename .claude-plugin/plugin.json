@@ -1,0 +1,22 @@
+{
+  "name": "the-hubspot-brain",
+  "displayName": "The HubSpot Brain",
+  "version": "1.1.13",
+  "description": "Turns Claude into a HubSpot senior consultant, technical consultant and HubL developer. Refreshed every three days with current HubSpot community issues and API changes.",
+  "author": {
+    "name": "040data",
+    "url": "https://040data.com/hubspot-brain/?utm_source=github&utm_medium=plugin&utm_campaign=hubspot-brain"
+  },
+  "homepage": "https://040data.com/hubspot-brain/?utm_source=github&utm_medium=plugin&utm_campaign=hubspot-brain",
+  "repository": "https://github.com/waffleavenue/the-hubspot-brain",
+  "license": "CC-BY-4.0",
+  "keywords": [
+    "hubspot",
+    "crm",
+    "hubl",
+    "hubspot-cms",
+    "hubspot-api",
+    "revops",
+    "marketing-automation"
+  ]
+}

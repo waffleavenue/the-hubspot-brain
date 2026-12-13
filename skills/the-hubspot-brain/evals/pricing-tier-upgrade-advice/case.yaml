@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: pricing-tier-upgrade-advice
+expected_outcome: |
+  Separates the two claims: lead scoring exists on Professional (with limits), AI-built scores and revenue/deal attribution are Enterprise features; gives an order-of-magnitude cost with an explicit 'as of' date and tells the user to verify on the pricing page; considers seats, marketing contact tiers and onboarding fees; offers alternatives before upgrading.
