@@ -3,6 +3,12 @@
 All notable changes to The HubSpot Brain. The automatic pulse job (every three days) adds patch versions;
 manual updates to the stable references add minor versions.
 
+## 1.1.14 – 2026-12-16 (automatic pulse update)
+
+- community-hot-topics.md refreshed: 40 recurring clusters, 3 new (set-property-fails-no-records-that-meet-the-conditions, workflow-enrollment-api-returns-204-but-record-is-skipped, free-account-email-sending-suspended).
+- 10 market/product change(s) logged for core review: Breaking changes to 2027.03 API endpoints; Custom coded quote modules must signal readiness for PDF capture; Retired CRM object properties deleted from the API; Bulk app actions on CRM record lists (beta).
+
+
 ## 1.1.13 – 2026-12-13 (automatic pulse update)
 
 - community-hot-topics.md refreshed: 38 recurring clusters, 4 new (third-party-app-token-breach-dock, error-handling-code-breaks-on-2027-03-endpoints, ai-or-external-lead-pipelines-silently-not-creating-records, doing-the-same-action-record-by-record).

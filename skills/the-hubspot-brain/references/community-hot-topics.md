@@ -1,6 +1,6 @@
 # Community hot topics (auto-updated pulse)
 
-Last scan: 2026-12-13. This file is rewritten every three days by 040data's research job: it scans the HubSpot Community boards, the developer changelog, product updates and the open web, clusters what people currently struggle with, and keeps clusters that recur across scans. Treat it as a live troubleshooting index, not as the canonical product reference (that lives in the other references).
+Last scan: 2026-12-16. This file is rewritten every three days by 040data's research job: it scans the HubSpot Community boards, the developer changelog, product updates and the open web, clusters what people currently struggle with, and keeps clusters that recur across scans. Treat it as a live troubleshooting index, not as the canonical product reference (that lives in the other references).
 
 How to use it: when a user describes a problem, scan the cluster names below first. If one matches, lead with its root cause and fix, cite the source thread, and still verify against the user's portal (tier, permissions, exact property names) before promising the fix works.
 
@@ -9,49 +9,59 @@ How to use it: when a user describes a problem, scan the cluster names below fir
 - Recurring problems (seen in at least 2 scans)
   - Design manager serverless functions and Node 20 custom code are frozen
   - Workflow enrollment, goals and new builder gaps
+  - API scopes, Service Keys and legacy app sunset
   - CRM API write validation errors since 2026-09
   - Navigation redesign, browser bugs and account lockouts
-  - API scopes, Service Keys and legacy app sunset
   - AI connectors (MCP/Claude) and non-HubSpot forms
   - Regional outages and slowness mistaken for configuration problems
   - Starter seat caps, credits and pipeline limits
+  - Email bounces, quarantine and open-rate collapse
   - Data extraction or integrations break after API sunsets
   - Breeze agent governance and credit costs
   - Platform incidents: Outlook inbox/calendar and quote templates
   - Real leads silently filed in the form Spam tab
   - Merged records get a new ID and break integrations
-  - Pipeline sync breaks on Dec 4 (Pipelines API V1 sunset)
 - New this cycle
   - Marketplace submission blocked at fewer than 3 active installs
-  - Third-party app token breach (Dock)
   - Can't build or deploy developer project on old platform versions
   - Sequence sender, auto-enrolment, unenrolment and time zones
   - Reporting time in current deal stage
   - Custom code output doesn't reach branches or properties
   - OAuth token storage failures
   - Quote PDF layout breaks
+  - Getting the quote PDF through the API
 
 ## Recurring problems (seen in at least 2 scans)
 
 ### Design manager serverless functions and Node 20 custom code are frozen
-- Area: Content Hub (CMS) / Data Hub (Operations workflows) · Intensity: medium · Seen in 16 scan(s), first 2026-11-07, last 2026-12-13
-- Symptom: Users ask what will happen to their /_hcms/api/ endpoints.
-- Root cause: These functions run on Node 18/20, which HubSpot can't upgrade. From Feb 1, 2027 they stop running and /_hcms/api/ requests fail. HubSpot can't migrate them automatically.
-- Fix: Rebuild each function in a developer project served from /hs/serverless/. Update every template, module and setting that calls the old URL. Also check workflow custom code actions on Node.js 20 or earlier, which are being sunset too (exact stage dates unverified).
+- Area: Content Hub (CMS) / Data Hub (Operations workflows) · Intensity: medium · Seen in 17 scan(s), first 2026-11-07, last 2026-12-16
+- Symptom: /_hcms/api/ endpoints will fail, and callback-style workflow custom code will break.
+- Root cause: Old Node.js runtimes no longer get security updates, so HubSpot is retiring design manager serverless functions and old custom code runtimes.
+- Fix: Rebuild functions in a developer project: URL becomes /hs/serverless/<path>; add *-hsmeta.json with type app-function (replaces serverless.json); use async exports.main(context); read secrets via config.secretKeys and process.env (context.secrets is gone); use PRIVATE_APP_ACCESS_TOKEN; update templates calling old URLs. Node 24 has no callbacks.
 - Sources:
   - https://developers.hubspot.com/changelog/sunsetting-design-manager-serverless-functions-and-older-node.js-runtimes-for-custom-code-actions
   - https://community.hubspot.com/t/sunsetting-design-manager-serverless-functions-and-older-node-js-runtimes-for-custom-code-actions/163902
   - https://developers.hubspot.com/docs/cms/reference/serverless-functions/migrate-design-manager-serverless-to-projects
 
 ### Workflow enrollment, goals and new builder gaps
-- Area: Marketing Hub · Intensity: low · Seen in 12 scan(s), first 2026-11-02, last 2026-12-10
-- Symptom: POST /automation/v2/workflows/{id}/enrollments/contacts/{email} returns 412 with MATCHES_UNENROLL / CLASSIC_GOAL_LIST.
-- Root cause: The contact already met the workflow goal, so HubSpot unenrolls it immediately.
-- Fix: Adjust the goal or check goal membership before enrolling. Plan to move off the v2 endpoint, since v1 to v3 APIs reach end of support in September 2027.
+- Area: Marketing Hub · Intensity: high · Seen in 13 scan(s), first 2026-11-02, last 2026-12-16
+- Symptom: Contacts met the criteria at different times but were never enrolled. New contacts added to a list did not enter the workflow, although a manual test works.
+- Root cause: Usually one of three causes: event-based triggers don't enroll records that already met the criteria; the workflow was edited after records qualified; or re-enrollment is off. A community expert calls the last one by far the most common reason.
+- Fix: Run 'Troubleshoot workflow enrollment' on the record. Compare revision history with the date it qualified. Turn on re-enrollment for the specific trigger. For records that already qualify, use 'Enroll manually' or switch to a filter-based trigger with 'Enroll existing records'.
 - Sources:
   - https://community.hubspot.com/t/why-did-these-contacts-not-enroll-in-this-workflow/151163
   - https://community.hubspot.com/t/workflow-goals-kicking-contacts-out-too-early-and-what-it-did-to-our-lead-routing/162582
   - https://community.hubspot.com/t/primary-email-changes-triggers-an-added-to-segment-event/160738
+
+### API scopes, Service Keys and legacy app sunset
+- Area: APIs & Integrations · Intensity: high · Seen in 11 scan(s), first 2026-11-02, last 2026-12-16
+- Symptom: Dates in the developer account's Migrations tab don't match the changelog, and some replacement endpoints are missing.
+- Root cause: HubSpot sources conflict: v4 is March 30, 2027 in the changelog but March 1 in a Migrations tab; v1-v3 is 'September 2027' vs September 1. Some legacy CMS endpoints (e.g. /content/api/v2/pages/{id} for preview_key) lack documented replacements until the March 2027 release.
+- Fix: Plan to the earlier date and use the 2026-09 GA endpoints now. Detection is based on runtime calls, so old calls are flagged even after code changes. Unsupported does not mean switched off, but there are no fixes or stability guarantees.
+- Sources:
+  - https://community.hubspot.com/t/legacy-apps-and-v1-v3-apis-migrate-by-september-2027/158972
+  - https://community.hubspot.com/t/hubspot-owners-api-returns-unexpected-missing-scopes-error-when-using-service-keys/163057
+  - https://community.hubspot.com/t/object-tags-api-returns-403-missing-scopes-despite-granted-crm-objects-deals-write-documented-scope/161807
 
 ### CRM API write validation errors since 2026-09
 - Area: APIs & Integrations · Intensity: medium · Seen in 11 scan(s), first 2026-11-02, last 2026-12-04
@@ -73,16 +83,6 @@ How to use it: when a user describes a problem, scan the cluster names below fir
   - https://community.hubspot.com/t/latest-hubspot-ui-broken-on-firefox-158/162486
   - https://community.hubspot.com/t/sole-super-admin-suddenly-lost-access-to-active-hubspot-portal/160647
 
-### API scopes, Service Keys and legacy app sunset
-- Area: APIs & Integrations · Intensity: medium · Seen in 10 scan(s), first 2026-11-02, last 2026-12-13
-- Symptom: Teams on the v4 workflow APIs note that 2027-03 isn't available until March, the same time v4 loses support.
-- Root cause: Deadlines overlap: 2027-03 GA on Mar 1, 2027; v4 unsupported Mar 30, 2027; v1–v3 and legacy apps unsupported Sept 2027; /2025-09/ CRM APIs unsupported once 2027-03 is released. The versioning docs still call v1–v4 'supported' without mentioning the end dates.
-- Fix: Test against /automation/2027-03-beta/ now. HubSpot staff say v4 won't be switched off on Mar 30; it loses fixes and stability guarantees. Marketplace apps on v1–v4 after Sept 2027 lose certification, and legacy-architecture apps can be delisted.
-- Sources:
-  - https://community.hubspot.com/t/legacy-apps-and-v1-v3-apis-migrate-by-september-2027/158972
-  - https://community.hubspot.com/t/hubspot-owners-api-returns-unexpected-missing-scopes-error-when-using-service-keys/163057
-  - https://community.hubspot.com/t/object-tags-api-returns-403-missing-scopes-despite-granted-crm-objects-deals-write-documented-scope/161807
-
 ### AI connectors (MCP/Claude) and non-HubSpot forms
 - Area: APIs & Integrations · Intensity: medium · Seen in 10 scan(s), first 2026-11-02, last 2026-12-13
 - Symptom: The remote MCP server (mcp.hubspot.com) rejects the token, and isUserLevel is false.
@@ -94,10 +94,10 @@ How to use it: when a user describes a problem, scan the cluster names below fir
   - https://community.hubspot.com/t/non-hubspot-form-submissions-not-captured-contacts-created-as-non-marketing/161861
 
 ### Regional outages and slowness mistaken for configuration problems
-- Area: Billing/Admin / CRM · Intensity: low · Seen in 8 scan(s), first 2026-11-25, last 2026-12-13
-- Symptom: Searching records fails or returns no results.
-- Root cause: CRM Search was down Dec 8 from 06:28 to about 07:51 EST, for EU-hosted accounts only. HubSpot says no data was lost. The feed summary leaves out the EU-only scope.
-- Fix: Nothing to do now. Re-run any searches or exports scheduled in that window, and retry search API calls that integrations made during it.
+- Area: Billing/Admin / CRM · Intensity: medium · Seen in 9 scan(s), first 2026-11-25, last 2026-12-16
+- Symptom: Users report workflows not running and data not saving, calling HubSpot 'a hot mess'.
+- Root cause: Platform incidents. Dec 7 from 15:54 ET: a bad configuration change hit commerce tools in North America. Dec 8, 06:28-07:51 ET: CRM Search was down for Europe-hosted accounts only.
+- Fix: Before debugging, check status.hubspot.com/history and the client's data hosting region.
 - Sources:
   - https://product.hubspot.com/blog/page/12
   - https://product.hubspot.com/blog/incident-report-july-22-2026
@@ -112,6 +112,16 @@ How to use it: when a user describes a problem, scan the cluster names below fir
   - https://community.hubspot.com/t/starter-plan-now-limited-to-5-core-seats/150600
   - https://community.hubspot.com/t/hubspot-s-starter-plan-just-got-a-whole-new-refresh-here-s-what-s-new/160355
   - https://www.reddit.com/r/hubspot/comments/1xs03kr/
+
+### Email bounces, quarantine and open-rate collapse
+- Area: Marketing Hub · Intensity: medium · Seen in 6 scan(s), first 2026-11-02, last 2026-12-16
+- Symptom: Valid Microsoft 365 recipients hard-bounce on 1:1 or CC emails sent from HubSpot.
+- Root cause: Exchange Online rejects messages with more than 250 MIME body parts (554 5.3.4 Content conversion). Long quoted threads, signatures and forwards reach the limit, and HubSpot records the rejection as a hard bounce.
+- Fix: Unbounce the contact (only a temporary fix). Start fresh threads instead of replying down long chains, and trim quoted history and signature images. The recipient's Exchange admin should review transport and MIME settings.
+- Sources:
+  - https://community.hubspot.com/t/hubspot-crm-shows-unknown-user-hard-bounce-for-a-valid-email-address/163454
+  - https://community.hubspot.com/t/939-contacts-quarantined-after-multiple-cancelled-email-campaigns/163380
+  - https://community.hubspot.com/t/unable-to-unbounce-valid-contacts-on-hubspot-free/156514
 
 ### Data extraction or integrations break after API sunsets
 - Area: APIs & Integrations / Reporting · Intensity: medium · Seen in 6 scan(s), first 2026-11-25, last 2026-12-13
@@ -162,15 +172,6 @@ How to use it: when a user describes a problem, scan the cluster names below fir
   - https://knowledge.hubspot.com/records/merge-records
   - https://community.hubspot.com/t5/CRM/Merging-Company-or-Contacts-Forces-New-Record-ID-for-Resulting/m-p/1153551
 
-### Pipeline sync breaks on Dec 4 (Pipelines API V1 sunset)
-- Area: APIs & Integrations, CRM · Intensity: high · Seen in 3 scan(s), first 2026-11-19, last 2026-12-13
-- Symptom: Deal or ticket stage syncs fail, and calls to /crm-pipelines/v1/ stop responding.
-- Root cause: Pipelines API V1 was permanently retired on Dec 4, 2026. The changelog summary says to migrate to 2026-03, but its body recommends 2026-09.
-- Fix: Migrate to the date-versioned Pipelines API; 2026-09 is recommended. Search code and middleware for /crm-pipelines/v1/ and for hard-coded V1 pipeline IDs.
-- Sources:
-  - https://developers.hubspot.com/changelog/pipelines-api-v1-sunset
-  - https://community.hubspot.com/t/pipelines-api-v1-sunset-december-4-2026/156110
-
 ## New this cycle
 
 ### Marketplace submission blocked at fewer than 3 active installs
@@ -181,14 +182,6 @@ How to use it: when a user describes a problem, scan the cluster names below fir
 - Sources:
   - https://community.hubspot.com/t/changes-to-marketplace-submission-flow-how-active-installs-are-determined/156427
   - https://community.hubspot.com/c/develop-build-integrate/58
-
-### Third-party app token breach (Dock)
-- Area: Billing/Admin / APIs & Integrations · Intensity: high · Seen in 1 scan(s), first 2026-12-13, last 2026-12-13
-- Symptom: Users got an email telling them to download dock_activity_report.xlsx but can't find it, or don't know what the Dock integration is.
-- Root cause: On Dec 1, 2026 an unauthorized party obtained HubSpot access tokens from Dock (App ID 821058). The tokens were used to read CRM data that day, 13:40–17:32 UTC. Dock rotated its secret the same day, invalidating the tokens. Dock is temporarily unpublished from the Marketplace.
-- Fix: Super Admins can find the report in Files (app.hubspot.com/files/{hubId}). Review Settings > Integrations > Connected Apps. Reconnecting Dock requires reauthorizing the app. Audit app scopes across clients, and have affected clients contact support@dock.us.
-- Sources:
-  - https://community.hubspot.com/t/important-unauthorized-access-via-dock-app-integration-hub-id-6859128/166545
 
 ### Can't build or deploy developer project on old platform versions
 - Area: APIs & Integrations · Intensity: medium · Seen in 1 scan(s), first 2026-11-19, last 2026-11-19
@@ -239,3 +232,11 @@ How to use it: when a user describes a problem, scan the cluster names below fir
 - Fix: Researcher's advice: add an @media print stylesheet, use break-inside: avoid on tables and module wrappers, replace absolute positioning with a CSS background image and normal flow, and test in print preview. A vendor's Word-template app suggestion is a pitch, not an official fix.
 - Sources:
   - https://community.hubspot.com/t/converting-quote-template-in-pdf-hubspot/143997
+
+### Getting the quote PDF through the API
+- Area: APIs & Integrations / Sales Hub · Intensity: medium · Seen in 1 scan(s), first 2026-12-10, last 2026-12-10
+- Symptom: Users want to fetch the quote PDF via API. The PDF link returns 404 once the quote expires.
+- Root cause: There is no dedicated PDF endpoint. Publishing a quote fills hs_pdf_download_link with a PDF URL, but users report the link expires.
+- Fix: Read hs_pdf_download_link at publish time (webhook or workflow on quote status) and save a copy of the file. Don't store only the link.
+- Sources:
+  - https://community.hubspot.com/t5/HubSpot-Ideas/PDF-version-of-quotes-through-API/idi-p/522534
