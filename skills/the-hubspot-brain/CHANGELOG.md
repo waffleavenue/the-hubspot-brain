@@ -3,6 +3,12 @@
 All notable changes to The HubSpot Brain. The automatic pulse job (every three days) adds patch versions;
 manual updates to the stable references add minor versions.
 
+## 1.1.15 – 2026-12-19 (automatic pulse update)
+
+- community-hot-topics.md refreshed: 35 recurring clusters, 1 new (hubspot-quotes-can-t-become-xero-invoices).
+- 10 market/product change(s) logged for core review: Breaking changes to the 2027.03 API version; Sunset CRM properties removed from the API; v4 and legacy API support ending; Pipelines API v1 sunset.
+
+
 ## 1.1.14 – 2026-12-16 (automatic pulse update)
 
 - community-hot-topics.md refreshed: 40 recurring clusters, 3 new (set-property-fails-no-records-that-meet-the-conditions, workflow-enrollment-api-returns-204-but-record-is-skipped, free-account-email-sending-suspended).
