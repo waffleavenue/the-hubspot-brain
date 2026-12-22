@@ -1,6 +1,6 @@
 # Community hot topics (auto-updated pulse)
 
-Last scan: 2026-12-19. This file is rewritten every three days by 040data's research job: it scans the HubSpot Community boards, the developer changelog, product updates and the open web, clusters what people currently struggle with, and keeps clusters that recur across scans. Treat it as a live troubleshooting index, not as the canonical product reference (that lives in the other references).
+Last scan: 2026-12-22. This file is rewritten every three days by 040data's research job: it scans the HubSpot Community boards, the developer changelog, product updates and the open web, clusters what people currently struggle with, and keeps clusters that recur across scans. Treat it as a live troubleshooting index, not as the canonical product reference (that lives in the other references).
 
 How to use it: when a user describes a problem, scan the cluster names below first. If one matches, lead with its root cause and fix, cite the source thread, and still verify against the user's portal (tier, permissions, exact property names) before promising the fix works.
 
@@ -8,21 +8,20 @@ How to use it: when a user describes a problem, scan the cluster names below fir
 
 - Recurring problems (seen in at least 2 scans)
   - Design manager serverless functions and Node 20 custom code are frozen
-  - Workflow enrollment, goals and new builder gaps
   - Navigation redesign, browser bugs and account lockouts
-  - API scopes, Service Keys and legacy app sunset
+  - Workflow enrollment, goals and new builder gaps
   - CRM API write validation errors since 2026-09
+  - API scopes, Service Keys and legacy app sunset
   - AI connectors (MCP/Claude) and non-HubSpot forms
   - Regional outages and slowness mistaken for configuration problems
   - Starter seat caps, credits and pipeline limits
+  - Data extraction or integrations break after API sunsets
   - Email bounces, quarantine and open-rate collapse
   - Breeze agent governance and credit costs
-  - Data extraction or integrations break after API sunsets
   - Platform incidents: Outlook inbox/calendar and quote templates
   - Real leads silently filed in the form Spam tab
   - Revenue Hub quotes, invoices and Stripe payments
 - New this cycle
-  - Marketplace submission blocked at fewer than 3 active installs
   - Can't build or deploy developer project on old platform versions
   - Sequence sender, auto-enrolment, unenrolment and time zones
   - Reporting time in current deal stage
@@ -30,18 +29,29 @@ How to use it: when a user describes a problem, scan the cluster names below fir
   - OAuth token storage failures
   - Quote PDF layout breaks
   - Getting the quote PDF through the API
+  - "CRM not linked" pop-up keeps appearing
 
 ## Recurring problems (seen in at least 2 scans)
 
 ### Design manager serverless functions and Node 20 custom code are frozen
-- Area: Content Hub (CMS) / Data Hub (Operations workflows) · Intensity: medium · Seen in 18 scan(s), first 2026-11-07, last 2026-12-19
-- Symptom: Old CMS serverless endpoints and workflow custom code actions need migrating. Developers say testing functions inside Projects is slow (a 12-reply thread active 8 Dec).
-- Root cause: Since 3 Nov 2026, HubSpot has sunset design-manager serverless functions and Node.js 20 and earlier for custom code actions. These runtimes no longer get security updates.
-- Fix: Rebuild the functions as Projects-based app functions using the HubSpot CLI. In each custom code action, select the newest Node runtime and retest in a sandbox.
+- Area: Content Hub (CMS) / Data Hub (Operations workflows) · Intensity: high · Seen in 20 scan(s), first 2026-11-07, last 2026-12-22
+- Symptom: The notice tells users to fix vulnerable code, but the functions can't be edited in the design manager. Agencies are already selling 'free audits'. After Feb 1, 2027, calls to /_hcms/api/ will fail.
+- Root cause: The functions are served from /_hcms/api/ on Node 18 or 20, which HubSpot can't upgrade. New functions were blocked Nov 3, edits Nov 17, and they stop running Feb 1, 2027. HubSpot can't migrate them automatically.
+- Fix: Rebuild each function in a developer project, served from /hs/serverless/. Search themes, JS fetch calls and module or form settings for _hcms/api and update the paths. Switch over one function at a time with a rollback path. HubSpot's migration guide includes an AI coding agent prompt.
 - Sources:
   - https://developers.hubspot.com/changelog/sunsetting-design-manager-serverless-functions-and-older-node.js-runtimes-for-custom-code-actions
   - https://community.hubspot.com/t/sunsetting-design-manager-serverless-functions-and-older-node-js-runtimes-for-custom-code-actions/163902
   - https://developers.hubspot.com/docs/cms/reference/serverless-functions/migrate-design-manager-serverless-to-projects
+
+### Navigation redesign, browser bugs and account lockouts
+- Area: Billing/Admin · Intensity: high · Seen in 14 scan(s), first 2026-11-02, last 2026-12-22
+- Symptom: Users call the mandatory theme 'black and white', 'soulless' and hard to read, and report eye strain and migraines. Buttons and links don't stand out, red and orange priority tags look alike, the Help Desk board is hard to scan, and deal-stage colours are gone.
+- Root cause: The theme was optional during the public beta (around July 2026) and became mandatory around Sept 1, 2026. There is no per-user setting. The beta opt-out escape route is gone, and there is no official fix or contrast setting.
+- Fix: Tell clients there is no official way back. Have them upvote the eye-strain and 'High contrast mode' Ideas. A Stylus user style ('HubSpot Classic Navy Blue') exists but is unsupported third-party code, so treat it as a security decision. Restore cues with tags, conditional formatting on board cards and clearer stage names.
+- Sources:
+  - https://community.hubspot.com/t/unexpected-left-menu-navigation-redesign-without-notice/163651
+  - https://community.hubspot.com/t/latest-hubspot-ui-broken-on-firefox-158/162486
+  - https://community.hubspot.com/t/sole-super-admin-suddenly-lost-access-to-active-hubspot-portal/160647
 
 ### Workflow enrollment, goals and new builder gaps
 - Area: Marketing Hub · Intensity: high · Seen in 13 scan(s), first 2026-11-02, last 2026-12-16
@@ -53,15 +63,15 @@ How to use it: when a user describes a problem, scan the cluster names below fir
   - https://community.hubspot.com/t/workflow-goals-kicking-contacts-out-too-early-and-what-it-did-to-our-lead-routing/162582
   - https://community.hubspot.com/t/primary-email-changes-triggers-an-added-to-segment-event/160738
 
-### Navigation redesign, browser bugs and account lockouts
-- Area: Billing/Admin · Intensity: high · Seen in 13 scan(s), first 2026-11-02, last 2026-12-19
-- Symptom: The release thread has 297 replies and about 20.7k views, and was active 18 Dec. Users complain of monochrome styling, unclear links and faded buttons. Signature HTML pasted from the signature tool won't save as the global default.
-- Root cause: The UI redesign. The thread contains no official fix for the signature problem.
-- Fix: Set the signature in personal email settings using the HTML editor. If it won't save, simplify to basic inline-styled tags (untested). Escalate to support with a HAR file. Tell clients HubSpot has not indicated it will undo the redesign.
+### CRM API write validation errors since 2026-09
+- Area: APIs & Integrations · Intensity: low · Seen in 13 scan(s), first 2026-11-02, last 2026-12-22
+- Symptom: Create requests return 400 errors after an integration moves to the 2026-09 API version.
+- Root cause: Starting with 2026-09, API writes enforce the required properties set in Record Creation Settings. Detail on required associations was cut off. Only a changelog listing summary was seen.
+- Fix: Before upgrading, compare create payloads with the portal's required fields (Settings → Objects → [object] → Record creation) and watch for 400 errors after the upgrade. Read the full post before giving firm guidance.
 - Sources:
-  - https://community.hubspot.com/t/unexpected-left-menu-navigation-redesign-without-notice/163651
-  - https://community.hubspot.com/t/latest-hubspot-ui-broken-on-firefox-158/162486
-  - https://community.hubspot.com/t/sole-super-admin-suddenly-lost-access-to-active-hubspot-portal/160647
+  - https://community.hubspot.com/t/breaking-change-crm-api-write-validation-enforcement-starting-with-the-2026-09-api-version/155819
+  - https://community.hubspot.com/t/how-are-agencies-handling-crm-api-write-validation-in-hubspot/158177
+  - https://community.hubspot.com/t/breaking-change-pipeline-and-pipeline-stage-delete-endpoints-will-validate-references-by-default/153681
 
 ### API scopes, Service Keys and legacy app sunset
 - Area: APIs & Integrations · Intensity: high · Seen in 12 scan(s), first 2026-11-02, last 2026-12-19
@@ -72,16 +82,6 @@ How to use it: when a user describes a problem, scan the cluster names below fir
   - https://community.hubspot.com/t/legacy-apps-and-v1-v3-apis-migrate-by-september-2027/158972
   - https://community.hubspot.com/t/hubspot-owners-api-returns-unexpected-missing-scopes-error-when-using-service-keys/163057
   - https://community.hubspot.com/t/object-tags-api-returns-403-missing-scopes-despite-granted-crm-objects-deals-write-documented-scope/161807
-
-### CRM API write validation errors since 2026-09
-- Area: APIs & Integrations · Intensity: high · Seen in 12 scan(s), first 2026-11-02, last 2026-12-19
-- Symptom: Integrations that used to create records return validation errors after moving to a newer API version.
-- Root cause: From API version 2026-09, CRM writes must include the properties marked required in the object's record creation settings. The changelog was corrected 27 Oct 2026, and handling of required associations is unclear. The Claude connector also enforces conditional rules, pipeline stage validation and association label limits.
-- Fix: Check the object's record creation settings for required properties. Then either send them in the payload or drop the requirement. Treat 400 validation errors as a mapping problem, not something to retry. Verify how associations are handled in the changelog post before advising.
-- Sources:
-  - https://community.hubspot.com/t/breaking-change-crm-api-write-validation-enforcement-starting-with-the-2026-09-api-version/155819
-  - https://community.hubspot.com/t/how-are-agencies-handling-crm-api-write-validation-in-hubspot/158177
-  - https://community.hubspot.com/t/breaking-change-pipeline-and-pipeline-stage-delete-endpoints-will-validate-references-by-default/153681
 
 ### AI connectors (MCP/Claude) and non-HubSpot forms
 - Area: APIs & Integrations · Intensity: medium · Seen in 11 scan(s), first 2026-11-02, last 2026-12-19
@@ -104,14 +104,24 @@ How to use it: when a user describes a problem, scan the cluster names below fir
   - https://community.hubspot.com/t/hubspot-is-buggy-just-a-hot-mess/158397
 
 ### Starter seat caps, credits and pipeline limits
-- Area: Billing/Admin · Intensity: high · Seen in 7 scan(s), first 2026-11-02, last 2026-12-07
-- Symptom: Marketing email on new pricing looks '2500% more expensive' than the old 5x-sends plans. AI and usage-based features pause mid-month.
-- Root cause: Two models run in parallel: Marketing Contacts with send multiples, and Seats-and-Credits, where every non-1:1 email costs credits. Workflow actions cost 3 to 0.1 credits; Breeze actions cost 10. Credits reset monthly with no rollover. Portals using only included credits pause until the reset.
-- Fix: Confirm which pricing model the portal is on. In Usage & Limits > HubSpot Credits > Manage credit settings, choose auto-upgrade or pay-as-you-go and set a monthly cap. Review usage by feature and the usage log. Model workflow-heavy portals against the rate sheet before migrating.
+- Area: Billing/Admin · Intensity: low · Seen in 8 scan(s), first 2026-11-02, last 2026-12-22
+- Symptom: On Dec 21 (11:11–14:00 UTC), AI Growth bundle Starter buyers couldn't sign up for or redeem the ChatGPT Business offer (feed only). Monthly buyers expect a free seat they don't get, and AI usage raises bills.
+- Root cause: The bundle is for new customers only (65% off annual, 50% off monthly). The ChatGPT Business buy-one-get-one-free offer requires annual billing. Starter includes 500 credits a month, and AI features and agents use credits, with extra credits purchasable.
+- Fix: Confirm the client is a new customer on annual billing before promising the offer. Retry redemption and open a ticket if it still fails. Set credit usage monitoring and spending limits before enabling agents. Quote the ad spend match as $500 from October onward ($750 until Sept 30).
 - Sources:
   - https://community.hubspot.com/t/starter-plan-now-limited-to-5-core-seats/150600
   - https://community.hubspot.com/t/hubspot-s-starter-plan-just-got-a-whole-new-refresh-here-s-what-s-new/160355
   - https://www.reddit.com/r/hubspot/comments/1xs03kr/
+
+### Data extraction or integrations break after API sunsets
+- Area: APIs & Integrations / Reporting · Intensity: medium · Seen in 7 scan(s), first 2026-11-25, last 2026-12-22
+- Symptom: Expected: warehouse and CRM-to-CRM syncs fail on missing columns, requests listing these properties return errors, and searches on them return nothing.
+- Root cause: From Mar 30, 2027, HubSpot deletes 44 sunset, deprecated or never-launched properties from the API. Examples: currentlyinworkflow, ownername, hs_enriched_email_bounce_detected, hs_feedback_last_nps_rating, hs_lead_title, hs_legacy_sql_id, and ticket properties hs_cx_negative_signals, hs_cx_positive_signals, hs_first_assignee_type.
+- Fix: Search code and ETL configs (Fivetran, Stitch, custom exports) for all 44 names, then remove them or use replacements: hs_feedback_last_nps_rating_number, hs_lead_name, legacy_unique_sql_id. For ownername, use hubspot_owner_id plus the Owners API (suggestion; the post lists no replacement).
+- Sources:
+  - https://community.hubspot.com/t/hubspot-data-extraction-issue-after-platform-changes-tables-no-longer-available/149899
+  - https://developers.hubspot.com/changelog
+  - https://developers.hubspot.com/changelog/pipelines-api-v1-sunset
 
 ### Email bounces, quarantine and open-rate collapse
 - Area: Marketing Hub · Intensity: low · Seen in 7 scan(s), first 2026-11-02, last 2026-12-19
@@ -132,16 +142,6 @@ How to use it: when a user describes a problem, scan the cluster names below fir
   - https://community.hubspot.com/t/breeze-ai-assistant-anyone-have-ideas-to-make-it-read-only/161012
   - https://community.hubspot.com/t/prospecting-agent-can-we-restrict-start-outreach-to-the-contact-owner-only/162681
   - https://community.hubspot.com/t/hubspot-customer-agent-test-vs-live-behavior/160636
-
-### Data extraction or integrations break after API sunsets
-- Area: APIs & Integrations / Reporting · Intensity: medium · Seen in 6 scan(s), first 2026-11-25, last 2026-12-13
-- Symptom: A property returns dates like 1970-01-19, or a warehouse or CRM-to-CRM sync suddenly fails on a missing column.
-- Root cause: Deprecated properties stayed in the API with stale data or different units; hs_last_sales_activity_date is in seconds. HubSpot will delete 44 such properties starting March 30, 2027.
-- Fix: Search code and sync configs for the listed names. Use replacements, e.g. hs_last_sales_activity_timestamp, hs_feedback_last_nps_rating_number, hs_lead_name, hs_type, legacy_unique_sql_id, hs_tier_points_*. Some have no replacement, e.g. currentlyinworkflow, ownername, and quote hs_template, hs_buyer_tax_id, num_notes.
-- Sources:
-  - https://community.hubspot.com/t/hubspot-data-extraction-issue-after-platform-changes-tables-no-longer-available/149899
-  - https://developers.hubspot.com/changelog
-  - https://developers.hubspot.com/changelog/pipelines-api-v1-sunset
 
 ### Platform incidents: Outlook inbox/calendar and quote templates
 - Area: Sales Hub / Service Hub · Intensity: medium · Seen in 5 scan(s), first 2026-11-13, last 2026-11-22
@@ -173,15 +173,6 @@ How to use it: when a user describes a problem, scan the cluster names below fir
   - https://community.hubspot.com/t/how-we-prevented-deals-moving-forward-without-line-items-when-hubspot-cant-make-them-required/162570
 
 ## New this cycle
-
-### Marketplace submission blocked at fewer than 3 active installs
-- Area: APIs & Integrations · Intensity: high · Seen in 1 scan(s), first 2026-11-07, last 2026-11-07
-- Symptom: Marketplace submission is blocked at 2 active installs despite 3 production customers. A Power BI vendor has been stuck since July. At least 4 threads were active Nov 4–5.
-- Root cause: Since Aug 19, 2026, active installs are enforced: 3 to list, 60 to certify or recertify. Only real customer accounts with 2xx activity in the last 30 days count. Developer, test, sandbox and own accounts don't count, nor do 4xx or 5xx calls.
-- Fix: Check Development › Monitoring (or Legacy Apps › Monitoring). Make sure each pilot customer's install makes successful API calls at least every 30 days. Listed apps that drop below 3 can be blocked from resubmitting.
-- Sources:
-  - https://community.hubspot.com/t/changes-to-marketplace-submission-flow-how-active-installs-are-determined/156427
-  - https://community.hubspot.com/c/develop-build-integrate/58
 
 ### Can't build or deploy developer project on old platform versions
 - Area: APIs & Integrations · Intensity: medium · Seen in 1 scan(s), first 2026-11-19, last 2026-11-19
@@ -240,3 +231,11 @@ How to use it: when a user describes a problem, scan the cluster names below fir
 - Fix: Read hs_pdf_download_link at publish time (webhook or workflow on quote status) and save a copy of the file. Don't store only the link.
 - Sources:
   - https://community.hubspot.com/t5/HubSpot-Ideas/PDF-version-of-quotes-through-API/idi-p/522534
+
+### "CRM not linked" pop-up keeps appearing
+- Area: Billing/Admin / APIs & Integrations · Intensity: medium · Seen in 1 scan(s), first 2026-12-10, last 2026-12-10
+- Symptom: Several users on one team repeatedly get a "CRM not linked" prompt while the status page shows all systems working.
+- Root cause: Unknown. The thread has no accepted solution.
+- Fix: Steps suggested in the thread, which didn't work for the poster: check Settings > Integrations > Connected Apps for disconnected or expired apps, reconnect email/calendar, clear cache and try incognito. Escalate to support.
+- Sources:
+  - https://community.hubspot.com/t/im-getting-this-prompt-crm-not-linked-again-and-again-how-to-fix-this/156065

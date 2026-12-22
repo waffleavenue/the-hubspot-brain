@@ -3,6 +3,12 @@
 All notable changes to The HubSpot Brain. The automatic pulse job (every three days) adds patch versions;
 manual updates to the stable references add minor versions.
 
+## 1.1.16 – 2026-12-22 (automatic pulse update)
+
+- community-hot-topics.md refreshed: 35 recurring clusters, 1 new (ai-clusters-tab-removed-from-segments).
+- 16 market/product change(s) logged for core review: Incident: ChatGPT Business offer signup and redemption failed for AI Growth bundle buyers; Plan your next campaign in ChatGPT, grounded in HubSpot context; New grayscale theme thread still active, no opt-out; 2026 Essential Apps for Sales Marketplace update.
+
+
 ## 1.1.15 – 2026-12-19 (automatic pulse update)
 
 - community-hot-topics.md refreshed: 35 recurring clusters, 1 new (hubspot-quotes-can-t-become-xero-invoices).
