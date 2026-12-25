@@ -1,6 +1,6 @@
 # Community hot topics (auto-updated pulse)
 
-Last scan: 2026-12-22. This file is rewritten every three days by 040data's research job: it scans the HubSpot Community boards, the developer changelog, product updates and the open web, clusters what people currently struggle with, and keeps clusters that recur across scans. Treat it as a live troubleshooting index, not as the canonical product reference (that lives in the other references).
+Last scan: 2026-12-25. This file is rewritten every three days by 040data's research job: it scans the HubSpot Community boards, the developer changelog, product updates and the open web, clusters what people currently struggle with, and keeps clusters that recur across scans. Treat it as a live troubleshooting index, not as the canonical product reference (that lives in the other references).
 
 How to use it: when a user describes a problem, scan the cluster names below first. If one matches, lead with its root cause and fix, cite the source thread, and still verify against the user's portal (tier, permissions, exact property names) before promising the fix works.
 
@@ -9,14 +9,14 @@ How to use it: when a user describes a problem, scan the cluster names below fir
 - Recurring problems (seen in at least 2 scans)
   - Design manager serverless functions and Node 20 custom code are frozen
   - Navigation redesign, browser bugs and account lockouts
+  - API scopes, Service Keys and legacy app sunset
   - Workflow enrollment, goals and new builder gaps
   - CRM API write validation errors since 2026-09
-  - API scopes, Service Keys and legacy app sunset
   - AI connectors (MCP/Claude) and non-HubSpot forms
   - Regional outages and slowness mistaken for configuration problems
-  - Starter seat caps, credits and pipeline limits
-  - Data extraction or integrations break after API sunsets
   - Email bounces, quarantine and open-rate collapse
+  - Data extraction or integrations break after API sunsets
+  - Starter seat caps, credits and pipeline limits
   - Breeze agent governance and credit costs
   - Platform incidents: Outlook inbox/calendar and quote templates
   - Real leads silently filed in the form Spam tab
@@ -34,24 +34,34 @@ How to use it: when a user describes a problem, scan the cluster names below fir
 ## Recurring problems (seen in at least 2 scans)
 
 ### Design manager serverless functions and Node 20 custom code are frozen
-- Area: Content Hub (CMS) / Data Hub (Operations workflows) · Intensity: high · Seen in 20 scan(s), first 2026-11-07, last 2026-12-22
-- Symptom: The notice tells users to fix vulnerable code, but the functions can't be edited in the design manager. Agencies are already selling 'free audits'. After Feb 1, 2027, calls to /_hcms/api/ will fail.
-- Root cause: The functions are served from /_hcms/api/ on Node 18 or 20, which HubSpot can't upgrade. New functions were blocked Nov 3, edits Nov 17, and they stop running Feb 1, 2027. HubSpot can't migrate them automatically.
-- Fix: Rebuild each function in a developer project, served from /hs/serverless/. Search themes, JS fetch calls and module or form settings for _hcms/api and update the paths. Switch over one function at a time with a rollback path. HubSpot's migration guide includes an AI coding agent prompt.
+- Area: Content Hub (CMS) / Data Hub (Operations workflows) · Intensity: medium · Seen in 22 scan(s), first 2026-11-07, last 2026-12-25
+- Symptom: Custom code actions can't be edited. Saving is blocked on Node.js 20 (since Nov 17) and Node.js 16 (earlier).
+- Root cause: The old runtimes are deprecated. Node.js 24 doesn't support callback-style handlers, and the bundled libraries have new versions.
+- Fix: Switch the runtime to Node.js 24. Rewrite callback handlers as async and check the outputFields return format in the upgrade guide. Retest library calls such as @hubspot/api-client. Breeze can update the code, but review its changes. Existing actions keep running until edited.
 - Sources:
   - https://developers.hubspot.com/changelog/sunsetting-design-manager-serverless-functions-and-older-node.js-runtimes-for-custom-code-actions
   - https://community.hubspot.com/t/sunsetting-design-manager-serverless-functions-and-older-node-js-runtimes-for-custom-code-actions/163902
   - https://developers.hubspot.com/docs/cms/reference/serverless-functions/migrate-design-manager-serverless-to-projects
 
 ### Navigation redesign, browser bugs and account lockouts
-- Area: Billing/Admin · Intensity: high · Seen in 14 scan(s), first 2026-11-02, last 2026-12-22
-- Symptom: Users call the mandatory theme 'black and white', 'soulless' and hard to read, and report eye strain and migraines. Buttons and links don't stand out, red and orange priority tags look alike, the Help Desk board is hard to scan, and deal-stage colours are gone.
-- Root cause: The theme was optional during the public beta (around July 2026) and became mandatory around Sept 1, 2026. There is no per-user setting. The beta opt-out escape route is gone, and there is no official fix or contrast setting.
-- Fix: Tell clients there is no official way back. Have them upvote the eye-strain and 'High contrast mode' Ideas. A Stylus user style ('HubSpot Classic Navy Blue') exists but is unsupported third-party code, so treat it as a security decision. Restore cues with tags, conditional formatting on board cards and clearer stage names.
+- Area: Billing/Admin · Intensity: high · Seen in 15 scan(s), first 2026-11-02, last 2026-12-25
+- Symptom: Users say the grayscale UI is hard to read, strains their eyes and has no opt-out. Overdue-task red is too pale to notice. The thread has about 297 replies and 20.7k views and was still active on Dec 18.
+- Root cause: The new visual theme was first optional, then forced on everyone. In September 2026 HubSpot staff confirmed there is 'no option to switch back'. Dark mode, more themes and full accessibility are promised but undated. The launch date is unclear: a linked AMA URL says September 2025.
+- Fix: No setting reverts the old look. Use browser zoom or OS high-contrast settings. Have users vote on the 'Night mode' idea. Accept HubSpot's Product feedback calls for vocal clients. Expect a deeper staged redesign over the six months after June 2026. Don't quote a launch date.
 - Sources:
   - https://community.hubspot.com/t/unexpected-left-menu-navigation-redesign-without-notice/163651
   - https://community.hubspot.com/t/latest-hubspot-ui-broken-on-firefox-158/162486
   - https://community.hubspot.com/t/sole-super-admin-suddenly-lost-access-to-active-hubspot-portal/160647
+
+### API scopes, Service Keys and legacy app sunset
+- Area: APIs & Integrations · Intensity: medium · Seen in 14 scan(s), first 2026-11-02, last 2026-12-25
+- Symptom: Developers don't know whether to target v3, v4 or date-based versions. Apps stay flagged for unsupported APIs even after the code is fixed.
+- Root cause: Three deadlines overlap: v4 becomes unsupported Mar 30, 2027, v1–v3 in September 2027, and Projects 2025.2 must move to 2026.09 by March 2027. Flags are based on actual API calls, so old deployed versions or old customer installs keep the flag active.
+- Fix: Migrate straight to date-based paths such as /crm/objects/2026-03/{objectTypeId}, with 2026-09 recommended. Don't use v3 or v4 as a stepping stone. Plan two waves, because per-endpoint docs arrive in March 2027. Marketplace apps calling v1–v4 after September 2027 lose certification; pre-Projects apps risk delisting.
+- Sources:
+  - https://community.hubspot.com/t/legacy-apps-and-v1-v3-apis-migrate-by-september-2027/158972
+  - https://community.hubspot.com/t/hubspot-owners-api-returns-unexpected-missing-scopes-error-when-using-service-keys/163057
+  - https://community.hubspot.com/t/object-tags-api-returns-403-missing-scopes-despite-granted-crm-objects-deals-write-documented-scope/161807
 
 ### Workflow enrollment, goals and new builder gaps
 - Area: Marketing Hub · Intensity: high · Seen in 13 scan(s), first 2026-11-02, last 2026-12-16
@@ -73,16 +83,6 @@ How to use it: when a user describes a problem, scan the cluster names below fir
   - https://community.hubspot.com/t/how-are-agencies-handling-crm-api-write-validation-in-hubspot/158177
   - https://community.hubspot.com/t/breaking-change-pipeline-and-pipeline-stage-delete-endpoints-will-validate-references-by-default/153681
 
-### API scopes, Service Keys and legacy app sunset
-- Area: APIs & Integrations · Intensity: high · Seen in 12 scan(s), first 2026-11-02, last 2026-12-19
-- Symptom: Teams on v4 workflow APIs find the replacement is only in 2027-03 beta. It reaches general availability on 1 March 2027, and v4 becomes unsupported on 30 March 2027.
-- Root cause: HubSpot is moving to date-based API versions. v4 becomes unsupported 30 Mar 2027. v1–v3, legacy public apps and legacy private apps follow in Sep 2027. Unsupported means no fixes or stability guarantee, not a switch-off date.
-- Fix: Open Developer Home, then the tasks card, then the migrations tab. Detection uses live API calls, so old code still running gets flagged. Build against the 2027-03 beta now and check Projects vs legacy architecture. Marketplace apps on v1–v4 after Sep 2027 lose certification, and pre-Projects apps can be delisted.
-- Sources:
-  - https://community.hubspot.com/t/legacy-apps-and-v1-v3-apis-migrate-by-september-2027/158972
-  - https://community.hubspot.com/t/hubspot-owners-api-returns-unexpected-missing-scopes-error-when-using-service-keys/163057
-  - https://community.hubspot.com/t/object-tags-api-returns-403-missing-scopes-despite-granted-crm-objects-deals-write-documented-scope/161807
-
 ### AI connectors (MCP/Claude) and non-HubSpot forms
 - Area: APIs & Integrations · Intensity: medium · Seen in 11 scan(s), first 2026-11-02, last 2026-12-19
 - Symptom: Users ask why the connector can't build some reports, or how to stop the AI changing records without approval.
@@ -94,14 +94,34 @@ How to use it: when a user describes a problem, scan the cluster names below fir
   - https://community.hubspot.com/t/non-hubspot-form-submissions-not-captured-contacts-created-as-non-marketing/161861
 
 ### Regional outages and slowness mistaken for configuration problems
-- Area: Billing/Admin / CRM · Intensity: medium · Seen in 10 scan(s), first 2026-11-25, last 2026-12-19
-- Symptom: Users report workflows not running and data not saving (Sep 2026 thread). The 10 Dec incident affected quotes, invoices and pages.
-- Root cause: Platform incidents, not configuration errors.
-- Fix: Check https://status.hubspot.com and subscribe to updates before changing any settings.
+- Area: Billing/Admin / CRM · Intensity: medium · Seen in 11 scan(s), first 2026-11-25, last 2026-12-25
+- Symptom: Users report 'workflows not running… data not saving… just a hot mess.'
+- Root cause: Usually either a real incident (listed on the status page, typically fixed within hours) or the workflow's enrollment settings.
+- Fix: Check status.hubspot.com first. Then check enrollment triggers, the re-enrollment setting, and suppression or unenrollment segments. Then review the workflow action log and look for Node.js 16/20 code actions.
 - Sources:
   - https://product.hubspot.com/blog/page/12
   - https://product.hubspot.com/blog/incident-report-july-22-2026
   - https://community.hubspot.com/t/hubspot-is-buggy-just-a-hot-mess/158397
+
+### Email bounces, quarantine and open-rate collapse
+- Area: Marketing Hub · Intensity: medium · Seen in 8 scan(s), first 2026-11-02, last 2026-12-25
+- Symptom: Open rates drop suddenly. A Dec 3 follow-up reports drops on Gmail and Google Workspace since July 2026 on free HubSpot.
+- Root cause: HubSpot says there is no platform-wide deliverability issue. Opens are unreliable because of pixel blocking, Apple privacy features and machine opens. An unconfirmed claim says open and click tracking ended in Italy and France from July 1.
+- Fix: Stop using opens as the success measure; report clicks, replies and conversions. Check status.hubspot.com. Verify SPF, DKIM and DMARC under Settings → Domains & URLs → Email sending domains. Check privacy and consent settings on EU accounts.
+- Sources:
+  - https://community.hubspot.com/t/hubspot-crm-shows-unknown-user-hard-bounce-for-a-valid-email-address/163454
+  - https://community.hubspot.com/t/939-contacts-quarantined-after-multiple-cancelled-email-campaigns/163380
+  - https://community.hubspot.com/t/unable-to-unbounce-valid-contacts-on-hubspot-free/156514
+
+### Data extraction or integrations break after API sunsets
+- Area: APIs & Integrations / Reporting · Intensity: medium · Seen in 8 scan(s), first 2026-11-25, last 2026-12-25
+- Symptom: Expected: syncs or exports fail on missing columns, or requests error because they name properties that no longer exist.
+- Root cause: From Mar 30, 2027 HubSpot deletes 44 sunset or deprecated properties from the API. Most have held only stale data for a while.
+- Fix: Search code and sync configs for these properties and swap in replacements: hs_feedback_last_nps_rating→hs_feedback_last_nps_rating_number, hs_lead_title→hs_lead_name, hs_legacy_sql_id→legacy_unique_sql_id. currentlyinworkflow, ownername and the ticket cx signals have no replacement. Get the full list of 44 from the post.
+- Sources:
+  - https://community.hubspot.com/t/hubspot-data-extraction-issue-after-platform-changes-tables-no-longer-available/149899
+  - https://developers.hubspot.com/changelog
+  - https://developers.hubspot.com/changelog/pipelines-api-v1-sunset
 
 ### Starter seat caps, credits and pipeline limits
 - Area: Billing/Admin · Intensity: low · Seen in 8 scan(s), first 2026-11-02, last 2026-12-22
@@ -112,26 +132,6 @@ How to use it: when a user describes a problem, scan the cluster names below fir
   - https://community.hubspot.com/t/starter-plan-now-limited-to-5-core-seats/150600
   - https://community.hubspot.com/t/hubspot-s-starter-plan-just-got-a-whole-new-refresh-here-s-what-s-new/160355
   - https://www.reddit.com/r/hubspot/comments/1xs03kr/
-
-### Data extraction or integrations break after API sunsets
-- Area: APIs & Integrations / Reporting · Intensity: medium · Seen in 7 scan(s), first 2026-11-25, last 2026-12-22
-- Symptom: Expected: warehouse and CRM-to-CRM syncs fail on missing columns, requests listing these properties return errors, and searches on them return nothing.
-- Root cause: From Mar 30, 2027, HubSpot deletes 44 sunset, deprecated or never-launched properties from the API. Examples: currentlyinworkflow, ownername, hs_enriched_email_bounce_detected, hs_feedback_last_nps_rating, hs_lead_title, hs_legacy_sql_id, and ticket properties hs_cx_negative_signals, hs_cx_positive_signals, hs_first_assignee_type.
-- Fix: Search code and ETL configs (Fivetran, Stitch, custom exports) for all 44 names, then remove them or use replacements: hs_feedback_last_nps_rating_number, hs_lead_name, legacy_unique_sql_id. For ownername, use hubspot_owner_id plus the Owners API (suggestion; the post lists no replacement).
-- Sources:
-  - https://community.hubspot.com/t/hubspot-data-extraction-issue-after-platform-changes-tables-no-longer-available/149899
-  - https://developers.hubspot.com/changelog
-  - https://developers.hubspot.com/changelog/pipelines-api-v1-sunset
-
-### Email bounces, quarantine and open-rate collapse
-- Area: Marketing Hub · Intensity: low · Seen in 7 scan(s), first 2026-11-02, last 2026-12-19
-- Symptom: Three recent threads: a valid marketing contact can't be unbounced (accepted answer, 15 Dec), a bounced email can't be unbounced, and a login verification code was never sent because of a hard bounce.
-- Root cause: Probably HubSpot's permanent hard-bounce suppression. Only thread titles were seen, not the bodies.
-- Fix: Use the unbounce option on the contact record where available. Login-code bounces need HubSpot support. Unverified.
-- Sources:
-  - https://community.hubspot.com/t/hubspot-crm-shows-unknown-user-hard-bounce-for-a-valid-email-address/163454
-  - https://community.hubspot.com/t/939-contacts-quarantined-after-multiple-cancelled-email-campaigns/163380
-  - https://community.hubspot.com/t/unable-to-unbounce-valid-contacts-on-hubspot-free/156514
 
 ### Breeze agent governance and credit costs
 - Area: Breeze/AI · Intensity: medium · Seen in 6 scan(s), first 2026-11-02, last 2026-12-19

@@ -3,6 +3,12 @@
 All notable changes to The HubSpot Brain. The automatic pulse job (every three days) adds patch versions;
 manual updates to the stable references add minor versions.
 
+## 1.1.17 – 2026-12-25 (automatic pulse update)
+
+- community-hot-topics.md refreshed: 32 recurring clusters, 2 new (ai-growth-bundle-chatgpt-business-offer-signup-failures, ticket-automations-break-when-ai-category-filling-ends).
+- 16 market/product change(s) logged for core review: ChatGPT Business offer signup/redemption incident (AI Growth Bundle); Plan campaigns in ChatGPT grounded in HubSpot context; Claude CRM-setup blog post; 44 sunset CRM properties deleted from the API.
+
+
 ## 1.1.16 – 2026-12-22 (automatic pulse update)
 
 - community-hot-topics.md refreshed: 35 recurring clusters, 1 new (ai-clusters-tab-removed-from-segments).

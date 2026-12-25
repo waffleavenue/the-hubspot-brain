@@ -1,7 +1,7 @@
 {
   "name": "the-hubspot-brain",
   "displayName": "The HubSpot Brain",
-  "version": "1.1.16",
+  "version": "1.1.17",
   "description": "Turns Claude into a HubSpot senior consultant, technical consultant and HubL developer. Refreshed every three days with current HubSpot community issues and API changes.",
   "author": {
     "name": "040data",
