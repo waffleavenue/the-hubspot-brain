@@ -3,6 +3,12 @@
 All notable changes to The HubSpot Brain. The automatic pulse job (every three days) adds patch versions;
 manual updates to the stable references add minor versions.
 
+## 1.1.18 – 2026-12-28 (automatic pulse update)
+
+- community-hot-topics.md refreshed: 31 recurring clusters, 1 new (can-t-delete-old-primary-display-property-on-a-custom-object).
+- 11 market/product change(s) logged for core review: 44 sunset CRM properties deleted from the API; Design manager serverless functions sunset; Workflow custom code: Node 24 available, Node 20 frozen; End of support for v1–v3 APIs and legacy public/private apps.
+
+
 ## 1.1.17 – 2026-12-25 (automatic pulse update)
 
 - community-hot-topics.md refreshed: 32 recurring clusters, 2 new (ai-growth-bundle-chatgpt-business-offer-signup-failures, ticket-automations-break-when-ai-category-filling-ends).
