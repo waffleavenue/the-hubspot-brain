@@ -1,6 +1,6 @@
 # Community hot topics (auto-updated pulse)
 
-Last scan: 2026-12-28. This file is rewritten every three days by 040data's research job: it scans the HubSpot Community boards, the developer changelog, product updates and the open web, clusters what people currently struggle with, and keeps clusters that recur across scans. Treat it as a live troubleshooting index, not as the canonical product reference (that lives in the other references).
+Last scan: 2026-12-31. This file is rewritten every three days by 040data's research job: it scans the HubSpot Community boards, the developer changelog, product updates and the open web, clusters what people currently struggle with, and keeps clusters that recur across scans. Treat it as a live troubleshooting index, not as the canonical product reference (that lives in the other references).
 
 How to use it: when a user describes a problem, scan the cluster names below first. If one matches, lead with its root cause and fix, cite the source thread, and still verify against the user's portal (tier, permissions, exact property names) before promising the fix works.
 
@@ -14,8 +14,8 @@ How to use it: when a user describes a problem, scan the cluster names below fir
   - CRM API write validation errors since 2026-09
   - Regional outages and slowness mistaken for configuration problems
   - AI connectors (MCP/Claude) and non-HubSpot forms
-  - Email bounces, quarantine and open-rate collapse
   - Data extraction or integrations break after API sunsets
+  - Email bounces, quarantine and open-rate collapse
   - Starter seat caps, credits and pipeline limits
   - Breeze agent governance and credit costs
   - Platform incidents: Outlook inbox/calendar and quote templates
@@ -34,20 +34,20 @@ How to use it: when a user describes a problem, scan the cluster names below fir
 ## Recurring problems (seen in at least 2 scans)
 
 ### Design manager serverless functions and Node 20 custom code are frozen
-- Area: Content Hub (CMS) / Data Hub (Operations workflows) · Intensity: high · Seen in 24 scan(s), first 2026-11-07, last 2026-12-28
-- Symptom: Website forms and widgets that call /_hcms/api/ use a function that can no longer be edited. These calls will fail from 1 Feb 2027.
-- Root cause: Design manager serverless functions run on Node 18/20, which HubSpot can't upgrade. No new functions since 3 Nov 2026, no edits since 17 Nov, and they stop running on 1 Feb 2027.
-- Fix: Rebuild each function in a developer project on platform 2026.09 (2026.03 also works; both run Node 24). Update every template, module and setting to call /hs/serverless/. Avoid 2025.2 (no serverless) and 2025.1 (sunset). Projects on 2023.1, 2023.2 or 2025.1 can't build: run hs project migrate, then redeploy. The migration guide includes an AI agent prompt.
+- Area: Content Hub (CMS) / Data Hub (Operations workflows) · Intensity: high · Seen in 26 scan(s), first 2026-11-07, last 2026-12-31
+- Symptom: "I can't edit or deploy my /_hcms/api/ function" / "Will my site forms and lookups break?"
+- Root cause: Functions run on Node 18/20, which HubSpot can't upgrade. No new functions since Nov 3; no edits since Nov 17 (including packages private beta). From Feb 1, 2027 they stop running and requests to /_hcms/api/ fail.
+- Fix: Migrate each function to developer projects using the official guide and AI-agent prompt, on platform 2026.03+ (Node 24), not 2025.1 or 2025.2. Update every page/module calling /_hcms/api/ to the new project path (check docs). Move one function at a time with rollback.
 - Sources:
   - https://developers.hubspot.com/changelog/sunsetting-design-manager-serverless-functions-and-older-node.js-runtimes-for-custom-code-actions
   - https://community.hubspot.com/t/sunsetting-design-manager-serverless-functions-and-older-node-js-runtimes-for-custom-code-actions/163902
   - https://developers.hubspot.com/docs/cms/reference/serverless-functions/migrate-design-manager-serverless-to-projects
 
 ### API scopes, Service Keys and legacy app sunset
-- Area: APIs & Integrations · Intensity: high · Seen in 16 scan(s), first 2026-11-02, last 2026-12-28
-- Symptom: Teams are unsure which API version to target and which deadline applies.
-- Root cause: There are two deadlines: v4 APIs lose support on 30 Mar 2027, and v1–v3 APIs plus legacy public and private apps face enforcement in September 2027. It's unclear which date applies to marketplace apps that depend on v4-only endpoints (e.g. /content/api/v4/custom-widgets). The versioned workflows API is still in early beta.
-- Fix: Migrate straight to date-based versioning (e.g. /crm/properties/2026-09/...), not via v3 or v4. Use the Developer Home 'apps use APIs becoming unsupported' card; it detects calls at runtime, so it may flag endpoints already removed from code. Marketplace certification requires date-based APIs and the Projects architecture.
+- Area: APIs & Integrations · Intensity: medium · Seen in 18 scan(s), first 2026-11-02, last 2026-12-31
+- Symptom: "We moved to Projects, so we're fine, right?"
+- Root cause: Public apps created before June 23, 2026 use the old app setup, and old private apps are going unsupported. Marketplace apps must meet both requirements: a Projects app still calling v1–v4 can lose certification; an app on date-based APIs but old setup can be delisted.
+- Fix: Track two items per app: (1) moved to a Projects app, (2) no calls to v1–v4. Check the client's old private apps and rebuild them on the Projects private app model.
 - Sources:
   - https://community.hubspot.com/t/legacy-apps-and-v1-v3-apis-migrate-by-september-2027/158972
   - https://community.hubspot.com/t/hubspot-owners-api-returns-unexpected-missing-scopes-error-when-using-service-keys/163057
@@ -103,6 +103,16 @@ How to use it: when a user describes a problem, scan the cluster names below fir
   - https://community.hubspot.com/t/hubspot-and-claude-integration-challange/163277
   - https://community.hubspot.com/t/non-hubspot-form-submissions-not-captured-contacts-created-as-non-marketing/161861
 
+### Data extraction or integrations break after API sunsets
+- Area: APIs & Integrations / Reporting · Intensity: medium · Seen in 10 scan(s), first 2026-11-25, last 2026-12-31
+- Symptom: Expected: warehouse or CRM-to-CRM syncs fail, or API requests return errors for missing properties.
+- Root cause: From March 30, 2027 HubSpot deletes 44 sunset/deprecated properties. Syncs that fail when any column is missing will stop.
+- Fix: Search code and sync configs. Replace: hs_feedback_last_nps_rating→hs_feedback_last_nps_rating_number, hs_lead_title→hs_lead_name, email hs_email_type→hs_type, hs_legacy_sql_id→legacy_unique_sql_id, hs_credited_tier→hs_tier_points_credited_tier, hs_tier_performance→hs_tier_points_tier_performance. Remove currentlyinworkflow, ownername, ticket sentiment/CX signal, quote hs_template, num_notes.
+- Sources:
+  - https://community.hubspot.com/t/hubspot-data-extraction-issue-after-platform-changes-tables-no-longer-available/149899
+  - https://developers.hubspot.com/changelog
+  - https://developers.hubspot.com/changelog/pipelines-api-v1-sunset
+
 ### Email bounces, quarantine and open-rate collapse
 - Area: Marketing Hub · Intensity: medium · Seen in 9 scan(s), first 2026-11-02, last 2026-12-28
 - Symptom: Email open rates drop sharply with no changes made. A December thread (title only) reports a drop in Gmail/Workspace opens on free accounts since July 2026.
@@ -112,16 +122,6 @@ How to use it: when a user describes a problem, scan the cluster names below fir
   - https://community.hubspot.com/t/hubspot-crm-shows-unknown-user-hard-bounce-for-a-valid-email-address/163454
   - https://community.hubspot.com/t/939-contacts-quarantined-after-multiple-cancelled-email-campaigns/163380
   - https://community.hubspot.com/t/unable-to-unbounce-valid-contacts-on-hubspot-free/156514
-
-### Data extraction or integrations break after API sunsets
-- Area: APIs & Integrations / Reporting · Intensity: medium · Seen in 9 scan(s), first 2026-11-25, last 2026-12-28
-- Symptom: API requests that name sunset properties may error, and strict warehouse or CRM-to-CRM syncs may fail.
-- Root cause: From 30 Mar 2027 HubSpot deletes 44 sunset properties from the API. These include currentlyinworkflow, ownername, hs_feedback_last_nps_rating, hs_lead_title, marketing email hs_email_type, ticket hs_*_visitor_message_sentiment, quote hs_template/hs_proposal_*/num_notes and partner tier-point fields.
-- Fix: Search code and sync configs for these properties and remove the references. Use replacements where they exist: hs_feedback_last_nps_rating_number, hs_lead_name, hs_type.
-- Sources:
-  - https://community.hubspot.com/t/hubspot-data-extraction-issue-after-platform-changes-tables-no-longer-available/149899
-  - https://developers.hubspot.com/changelog
-  - https://developers.hubspot.com/changelog/pipelines-api-v1-sunset
 
 ### Starter seat caps, credits and pipeline limits
 - Area: Billing/Admin · Intensity: low · Seen in 8 scan(s), first 2026-11-02, last 2026-12-22
